@@ -2,7 +2,7 @@
 
 A Decky plugin that launches games directly from the Steam Library and adds an Open Game Details option to the context menu.
 
-The current scaffold loads a Decky panel. Library actions are pending.
+The current build adds **Open Game Details** to a game tile’s **Options** menu in Gaming Mode. Selecting it opens the game page without launching. Direct play is planned for a later build.
 
 ## Build
 
