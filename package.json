@@ -1,7 +1,7 @@
 {
   "name": "decky-straight-to-play",
-  "version": "0.0.1",
-  "description": "A Decky plugin that launches games directly from the Steam Library and adds an Open Game Details option to the context menu.",
+  "version": "0.1.0",
+  "description": "A Decky plugin for direct playback from Steam’s Home recents and Library, with an Open Game Details option in the context menu.",
   "type": "module",
   "scripts": {
     "build": "rollup -c",

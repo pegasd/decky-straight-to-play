@@ -6,6 +6,12 @@ In Steam Gaming Mode, press **A**, **Cross**, or **Enter** on a tile in **Home �
 
 Use **Options → Open Game Details** to browse the page without starting playback, or toggle direct play separately for Home and Library in the Straight to Play panel in Decky.
 
+## Install
+
+Download the built `decky-straight-to-play.zip`. In Gaming Mode, enable Developer Mode in Decky’s settings, then choose **Developer → Install Plugin from ZIP File** and select the ZIP.
+
+Verified on familiaris with Steam Stable build `1794536281` and Decky Loader `3.3.1`.
+
 ## Build
 
 Use pnpm 9.15.9.

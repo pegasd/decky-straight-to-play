@@ -7,6 +7,6 @@
     "tags": [
       "library"
     ],
-    "description": "A Decky plugin that launches games directly from the Steam Library and adds an Open Game Details option to the context menu."
+    "description": "A Decky plugin for direct playback from Steam’s Home recents and Library, with an Open Game Details option in the context menu."
   }
 }
