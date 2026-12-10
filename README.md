@@ -1,8 +1,10 @@
 # Straight to Play
 
-A Decky plugin that launches games directly from the Steam Library and adds an Open Game Details option to the context menu.
+A Decky plugin for direct playback from Steam’s Home recents and Library, with an Open Game Details option in the context menu.
 
-The current build adds **Open Game Details** to a game tile’s **Options** menu in Gaming Mode. Selecting it opens the game page without launching. Direct play is planned for a later build.
+In Steam Gaming Mode, press **A**, **Cross**, or **Enter** on a tile in **Home → Recent Games** or the **Library** to use Steam’s native playback action. Steam handles launching games and apps, playing soundtracks, streaming, and resuming a running game. Tiles that offer an action such as Install or Update still open their details page.
+
+Use **Options → Open Game Details** to browse the page without starting playback, or toggle direct play separately for Home and Library in the Straight to Play panel in Decky.
 
 ## Build
 
