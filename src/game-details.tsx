@@ -1,8 +1,7 @@
-import { fakeRenderComponent, findModuleByExport, MenuItem } from "@decky/ui";
+import { fakeRenderComponent, MenuItem } from "@decky/ui";
 import type { ReactNode } from "react";
 
-// Steam Stable 1794536281 uses this source for Library portrait tiles.
-const libraryTileLaunchSource = 1000;
+import { findLibraryMenuModule, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
 
 interface LibraryMenuProps {
   launchSource?: number;
@@ -21,9 +20,7 @@ interface LibraryMenu {
 }
 
 export function installGameDetailsMenu(): (() => void) | undefined {
-  const menuModule = findModuleByExport(
-    (value) => typeof value === "function" && value.toString().includes("().LibraryContextMenu"),
-  ) as Record<string, unknown> | undefined;
+  const menuModule = findLibraryMenuModule();
   const wrapper = Object.values(menuModule ?? {}).find(
     (value): value is Function =>
       typeof value === "function" && value.toString().includes("{navigator:"),
@@ -58,8 +55,8 @@ function addGameDetails(props: LibraryMenuProps, primary: ReactNode): ReactNode 
   const { bInGamepadUI, client, launchSource, omitPrimaryAction, overview, navigator, strCollectionId } = props;
   const appid = overview?.appid;
 
-  // Library tiles supply the collection field even outside a collection.
-  if (!bInGamepadUI || client !== "mostavailable" || omitPrimaryAction ||
+  // Home and Library portrait menus both supply the collection field.
+  if (!bInGamepadUI || client !== libraryTileClient || omitPrimaryAction ||
       launchSource !== libraryTileLaunchSource ||
       !Object.prototype.hasOwnProperty.call(props, "strCollectionId") ||
       typeof appid !== "number" || appid === 0 || typeof navigator?.App !== "function") {
