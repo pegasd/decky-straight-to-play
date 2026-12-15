@@ -8,7 +8,7 @@ Use **Options → Open Game Details** to browse the page without starting playba
 
 ## Install
 
-Download the built `decky-straight-to-play.zip`. In Gaming Mode, enable Developer Mode in Decky’s settings, then choose **Developer → Install Plugin from ZIP File** and select the ZIP.
+Download `decky-straight-to-play.zip` from the [latest GitHub release](https://github.com/pegasd/decky-straight-to-play/releases/latest). In Gaming Mode, enable Developer Mode in Decky’s settings, then choose **Developer → Install Plugin from ZIP File** and select the ZIP.
 
 Verified on familiaris with Steam Stable build `1794536281` and Decky Loader `3.3.1`.
 
