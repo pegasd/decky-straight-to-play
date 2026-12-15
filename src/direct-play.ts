@@ -1,4 +1,4 @@
-import { afterPatch, findModule } from "@decky/ui";
+import { afterPatch, findModule, getReactInstance } from "@decky/ui";
 import { cloneElement, isValidElement, type ReactNode } from "react";
 import { findLibraryMenuModule, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
 
@@ -21,7 +21,7 @@ interface PortraitProps {
 }
 
 interface ActivationEvent {
-  currentTarget?: HTMLElement;
+  currentTarget?: EventTarget | null;
   detail?: number;
   preventDefault(): void;
   stopPropagation(): void;
@@ -29,11 +29,18 @@ interface ActivationEvent {
 
 type Activate = (event: ActivationEvent) => void;
 
+interface PortraitFiber {
+  elementType?: unknown;
+  memoizedProps?: PortraitProps & TileElementProps;
+  return?: PortraitFiber;
+}
+
 interface TileElementProps {
   children?: ReactNode;
   onOKButton?: Activate;
   onClick?: Activate;
   navKey?: string;
+  bDisabled?: boolean;
 }
 
 type ResolveAction = (instance: SteamWindow, app: AppOverview, client: string) => string | null;
@@ -61,6 +68,29 @@ export function installDirectPlay(isEnabled: (surface: PlaySurface) => boolean):
       !Object.getOwnPropertyDescriptor(portraits, "type")?.writable) return;
 
   let installed = true;
+  const patchedHandlers = new WeakSet<Activate>();
+  const startupWindow = getMainSteamWindow()?.BrowserWindow;
+  const onMountedTileConfirm = (event: Event) => {
+    if (event.defaultPrevented || !isEnabled("home")) return;
+
+    const target = event.target as Element | null;
+    if (target?.nodeType !== 1) return;
+    let fiber = getReactInstance(target) as PortraitFiber | undefined;
+    while (fiber && fiber.elementType !== portraits) {
+      const props = fiber.memoizedProps;
+      if (props?.bDisabled || (props?.onOKButton && patchedHandlers.has(props.onOKButton))) return;
+      fiber = fiber.return;
+    }
+
+    const props = fiber?.memoizedProps;
+    if (props?.context !== recentPortraitContext || props.onClick || !props.app?.appid) return;
+
+    const launch = resolvePlay(props.app, event, resolve, dispatch);
+    if (!launch) return;
+    event.preventDefault();
+    event.stopPropagation();
+    launch();
+  };
   const patch = afterPatch(portraits, "type", (args, result: ReactNode) => {
     const { app, context, onClick } = args[0] as PortraitProps;
     if ((context !== libraryPortraitContext && context !== recentPortraitContext) || onClick || !app?.appid ||
@@ -78,20 +108,30 @@ export function installDirectPlay(isEnabled: (surface: PlaySurface) => boolean):
       launch();
     };
 
+    patchedHandlers.add(activate);
     return patchActivation(result, original, activate);
   });
 
+  // Steam can mount Home before Decky loads. Capture confirm before the mounted callback runs.
+  startupWindow?.addEventListener("vgp_onok", onMountedTileConfirm, true);
+
   return () => {
     installed = false;
+    startupWindow?.removeEventListener("vgp_onok", onMountedTileConfirm, true);
     patch.unpatch();
   };
 }
 
-function resolvePlay(app: AppOverview, event: ActivationEvent, resolve: ResolveAction, dispatch: DispatchAction) {
+function getMainSteamWindow() {
   const { SteamUIStore } = window as Window & { SteamUIStore?: { WindowStore?: SteamWindowStore } };
-  const instance = SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+  return SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+}
+
+function resolvePlay(app: AppOverview, event: ActivationEvent, resolve: ResolveAction, dispatch: DispatchAction) {
+  const instance = getMainSteamWindow();
+  const target = event.currentTarget as HTMLElement | null | undefined;
   const ownerWindow = instance?.BrowserWindow;
-  if (!instance || !ownerWindow || (event.currentTarget?.ownerDocument?.defaultView ?? ownerWindow) !== ownerWindow) {
+  if (!instance || !ownerWindow || (target?.ownerDocument?.defaultView ?? ownerWindow) !== ownerWindow) {
     return;
   }
 
