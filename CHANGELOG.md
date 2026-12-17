@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Fixed
 
 - Restore direct play and Open Game Details after Steam’s move to ES modules on Decky Loader 4.
@@ -22,6 +24,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Add **Open Game Details** to tile Options. Tiles that offer Install or Update still open their details page when selected.
 - Control direct playback separately for Home and the Library in the Decky panel.
 
-[Unreleased]: https://github.com/pegasd/decky-straight-to-play/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/pegasd/decky-straight-to-play/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/pegasd/decky-straight-to-play/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/pegasd/decky-straight-to-play/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/pegasd/decky-straight-to-play/releases/tag/v0.1.0
