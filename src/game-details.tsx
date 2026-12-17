@@ -1,7 +1,7 @@
 import { fakeRenderComponent, MenuItem } from "@decky/ui";
 import type { ReactNode } from "react";
 
-import { findLibraryMenuModule, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
+import { findLibraryMenuModule, findModernLibraryScope, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
 
 interface LibraryMenuProps {
   launchSource?: number;
@@ -20,13 +20,12 @@ interface LibraryMenu {
 }
 
 export function installGameDetailsMenu(): (() => void) | undefined {
-  const menuModule = findLibraryMenuModule();
-  const wrapper = Object.values(menuModule ?? {}).find(
+  const wrapper = findModernLibraryScope()?.wU ?? Object.values(findLibraryMenuModule() ?? {}).find(
     (value): value is Function =>
       typeof value === "function" && value.toString().includes("{navigator:"),
   );
 
-  if (!wrapper || !MenuItem) return;
+  if (typeof wrapper !== "function" || !MenuItem) return;
 
   const menu = fakeRenderComponent(wrapper) as { type?: { prototype?: LibraryMenu } } | undefined;
   const prototype = menu?.type?.prototype;

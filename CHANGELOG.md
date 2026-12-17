@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Restore direct play and Open Game Details after Steam’s move to ES modules on Decky Loader 4.
+
 ## [0.1.1] - 2026-12-16
 
 ### Fixed
