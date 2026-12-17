@@ -1,6 +1,6 @@
 import { afterPatch, findModule, getReactInstance } from "@decky/ui";
 import { cloneElement, isValidElement, type ReactNode } from "react";
-import { findLibraryMenuModule, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
+import { findLibraryMenuModule, findModernLibraryScope, libraryTileClient, libraryTileLaunchSource } from "./steam-library";
 
 interface AppOverview {
   appid: number;
@@ -57,15 +57,16 @@ export type PlaySurface = "home" | "library";
 
 export function installDirectPlay(isEnabled: (surface: PlaySurface) => boolean): (() => void) | undefined {
   const menu = findLibraryMenuModule();
-  const resolve = menu?.AH as ResolveAction | undefined;
-  const dispatch = menu?.jy as DispatchAction | undefined;
-  const portraits = findModule(
+  const scope = findModernLibraryScope();
+  const resolve = (scope?.vU ?? menu?.AH) as ResolveAction | undefined;
+  const dispatch = (scope?.SU ?? menu?.jy) as DispatchAction | undefined;
+  const portraits = (scope?.l7 ?? findModule(
     (module) => typeof module?.TK?.type === "function" && module?.aT === libraryPortraitContext &&
       module?.oG === recentPortraitContext && module?.dC === 6 && module?.UT === 7,
-  )?.TK as { type: (props: PortraitProps) => ReactNode } | undefined;
+  )?.TK) as { type: (props: PortraitProps) => ReactNode } | undefined;
 
   if (typeof resolve !== "function" || typeof dispatch !== "function" || !portraits ||
-      !Object.getOwnPropertyDescriptor(portraits, "type")?.writable) return;
+      typeof portraits.type !== "function" || !Object.getOwnPropertyDescriptor(portraits, "type")?.writable) return;
 
   let installed = true;
   const patchedHandlers = new WeakSet<Activate>();
